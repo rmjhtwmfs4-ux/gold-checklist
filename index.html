@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XAU Checklist">
+<title>XAU Pre-Trade Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-dark: #8B6914;
+    --bg: #0A0A08;
+    --surface: #111109;
+    --surface2: #1A1A14;
+    --surface3: #222218;
+    --text: #E8E0CC;
+    --text-muted: #7A7060;
+    --green: #4CAF7A;
+    --red: #C44F4F;
+    --border: rgba(201,168,76,0.15);
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+min-height: -webkit-fill-available;
+overflow-x: hidden;
+padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+/* Grain texture overlay */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+opacity: 0.3;
+pointer-events: none;
+z-index: 0;
+}
+
+.header {
+position: sticky;
+top: 0;
+z-index: 100;
+background: rgba(10,10,8,0.92);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+border-bottom: 1px solid var(–border);
+padding: 16px 20px 12px;
+padding-top: calc(16px + env(safe-area-inset-top, 0px));
+}
+
+.header-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 4px;
+}
+
+.logo {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 28px;
+letter-spacing: 3px;
+background: linear-gradient(135deg, var(–gold-light), var(–gold), var(–gold-dark));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+
+.date-pill {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+color: var(–text-muted);
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 4px 10px;
+letter-spacing: 0.5px;
+}
+
+.session-row {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-top: 6px;
+}
+
+.session-badge {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 1px;
+text-transform: uppercase;
+padding: 3px 8px;
+border-radius: 4px;
+border: 1px solid;
+}
+
+.session-badge.active {
+color: var(–gold);
+border-color: var(–gold);
+background: rgba(201,168,76,0.08);
+animation: pulse 2s infinite;
+}
+
+.session-badge.inactive {
+color: var(–text-muted);
+border-color: rgba(122,112,96,0.3);
+}
+
+@keyframes pulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.6; }
+}
+
+.content {
+position: relative;
+z-index: 1;
+padding: 20px 16px;
+max-width: 480px;
+margin: 0 auto;
+}
+
+/* Progress ring */
+.progress-section {
+display: flex;
+align-items: center;
+gap: 20px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 20px;
+margin-bottom: 20px;
+position: relative;
+overflow: hidden;
+}
+
+.progress-section::before {
+content: ‘’;
+position: absolute;
+top: -40px;
+right: -40px;
+width: 120px;
+height: 120px;
+background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+pointer-events: none;
+}
+
+.ring-wrap {
+position: relative;
+width: 72px;
+height: 72px;
+flex-shrink: 0;
+}
+
+.ring-wrap svg { transform: rotate(-90deg); }
+
+.ring-bg { fill: none; stroke: var(–surface3); stroke-width: 5; }
+.ring-fg {
+fill: none;
+stroke: var(–gold);
+stroke-width: 5;
+stroke-linecap: round;
+stroke-dasharray: 188;
+stroke-dashoffset: 188;
+transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ring-label {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+
+.ring-number {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 22px;
+line-height: 1;
+color: var(–gold-light);
+}
+
+.ring-total {
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+color: var(–text-muted);
+}
+
+.progress-info { flex: 1; }
+
+.progress-status {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 20px;
+letter-spacing: 1.5px;
+color: var(–text);
+margin-bottom: 4px;
+transition: color 0.3s;
+}
+
+.progress-sub {
+font-size: 12px;
+color: var(–text-muted);
+line-height: 1.5;
+}
+
+/* Trade button */
+.trade-btn {
+width: 100%;
+padding: 14px;
+border: none;
+border-radius: 10px;
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 18px;
+letter-spacing: 2px;
+cursor: pointer;
+transition: all 0.2s;
+margin-top: 6px;
+display: none;
+}
+
+.trade-btn.ready {
+display: block;
+background: linear-gradient(135deg, var(–gold-dark), var(–gold));
+color: #0A0A08;
+box-shadow: 0 4px 20px rgba(201,168,76,0.25);
+}
+
+.trade-btn.ready:active { transform: scale(0.97); }
+
+/* Checklist */
+.section-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–text-muted);
+margin-bottom: 10px;
+padding-left: 4px;
+}
+
+.checklist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+
+.check-item {
+display: flex;
+align-items: flex-start;
+gap: 14px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 14px 16px;
+cursor: pointer;
+transition: all 0.2s ease;
+-webkit-user-select: none;
+user-select: none;
+position: relative;
+overflow: hidden;
+}
+
+.check-item::after {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: linear-gradient(135deg, rgba(201,168,76,0.06), transparent);
+opacity: 0;
+transition: opacity 0.2s;
+}
+
+.check-item.checked {
+border-color: rgba(201,168,76,0.35);
+background: var(–surface2);
+}
+
+.check-item.checked::after { opacity: 1; }
+
+.check-item:active { transform: scale(0.985); }
+
+.checkbox {
+width: 22px;
+height: 22px;
+border: 2px solid var(–text-muted);
+border-radius: 6px;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s ease;
+margin-top: 1px;
+}
+
+.check-item.checked .checkbox {
+background: var(–gold);
+border-color: var(–gold);
+}
+
+.check-icon {
+opacity: 0;
+transform: scale(0.5);
+transition: all 0.2s ease;
+color: #0A0A08;
+font-size: 13px;
+font-weight: bold;
+}
+
+.check-item.checked .check-icon {
+opacity: 1;
+transform: scale(1);
+}
+
+.check-text { flex: 1; }
+
+.check-title {
+font-size: 14px;
+font-weight: 500;
+color: var(–text);
+margin-bottom: 2px;
+transition: color 0.2s;
+}
+
+.check-item.checked .check-title { color: var(–gold-light); }
+
+.check-sub {
+font-size: 11px;
+color: var(–text-muted);
+line-height: 1.4;
+font-family: ‘DM Mono’, monospace;
+}
+
+.check-tag {
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+letter-spacing: 1px;
+text-transform: uppercase;
+padding: 2px 6px;
+border-radius: 4px;
+background: var(–surface3);
+color: var(–text-muted);
+flex-shrink: 0;
+border: 1px solid rgba(122,112,96,0.2);
+align-self: flex-start;
+margin-top: 2px;
+}
+
+/* Reset */
+.reset-btn {
+width: 100%;
+padding: 12px;
+background: transparent;
+border: 1px solid rgba(122,112,96,0.25);
+border-radius: 10px;
+color: var(–text-muted);
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+cursor: pointer;
+transition: all 0.2s;
+margin-bottom: 20px;
+}
+
+.reset-btn:active { background: var(–surface2); }
+
+/* History */
+.history-section { margin-bottom: 30px; }
+
+.history-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 12px;
+}
+
+.clear-history {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+color: var(–red);
+background: none;
+border: none;
+cursor: pointer;
+opacity: 0.6;
+letter-spacing: 1px;
+padding: 4px;
+}
+
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+
+.history-item {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 12px 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.history-time {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+color: var(–text-muted);
+}
+
+.history-score {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 16px;
+letter-spacing: 1px;
+}
+
+.history-score.full { color: var(–gold); }
+.history-score.partial { color: var(–text-muted); }
+
+.history-bar {
+display: flex;
+gap: 3px;
+align-items: center;
+}
+
+.bar-dot {
+width: 6px;
+height: 6px;
+border-radius: 2px;
+background: var(–surface3);
+}
+
+.bar-dot.on { background: var(–gold); }
+
+.empty-history {
+text-align: center;
+color: var(–text-muted);
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+padding: 24px;
+letter-spacing: 1px;
+}
+
+/* Toast */
+.toast {
+position: fixed;
+bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+left: 50%;
+transform: translateX(-50%) translateY(100px);
+background: var(–gold);
+color: #0A0A08;
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 16px;
+letter-spacing: 2px;
+padding: 12px 24px;
+border-radius: 30px;
+transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+z-index: 999;
+white-space: nowrap;
+box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Divider */
+.divider {
+height: 1px;
+background: var(–border);
+margin: 20px 0;
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">XAU // CHECKLIST</div>
+    <div class="date-pill" id="datePill">—</div>
+  </div>
+  <div class="session-row">
+    <div class="session-badge" id="londonBadge">London</div>
+    <div class="session-badge" id="nyBadge">New York</div>
+    <div class="session-badge" id="asianBadge">Asian</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Progress -->
+
+  <div class="progress-section">
+    <div class="ring-wrap">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle class="ring-bg" cx="36" cy="36" r="30"/>
+        <circle class="ring-fg" id="ringFg" cx="36" cy="36" r="30"/>
+      </svg>
+      <div class="ring-label">
+        <span class="ring-number" id="ringNumber">0</span>
+        <span class="ring-total" id="ringTotal">/ 6</span>
+      </div>
+    </div>
+    <div class="progress-info">
+      <div class="progress-status" id="progressStatus">NOT READY</div>
+      <div class="progress-sub" id="progressSub">Complete all checks before entering a gold trade.</div>
+      <button class="trade-btn ready" id="tradeBtn" onclick="logTrade()">✓ LOG ENTRY</button>
+    </div>
+  </div>
+
+  <!-- Checklist -->
+
+  <div class="section-label">Pre-Trade Rules</div>
+  <div class="checklist" id="checklist"></div>
+
+  <!-- Reset -->
+
+<button class="reset-btn" onclick="resetChecklist()">↺ Reset for new trade</button>
+
+  <div class="divider"></div>
+
+  <!-- History -->
+
+  <div class="history-section">
+    <div class="history-header">
+      <div class="section-label" style="margin:0">Session History</div>
+      <button class="clear-history" onclick="clearHistory()">CLEAR</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CHECKS = [
+  {
+    id: 'trend',
+    title: 'Trend Confirmed',
+    sub: 'Higher timeframe (H4/D1) direction aligned',
+    tag: 'HTF'
+  },
+  {
+    id: 'level',
+    title: 'Key Level Identified',
+    sub: 'Price at S&R, structure, or supply/demand zone',
+    tag: 'S/R'
+  },
+  {
+    id: 'rr',
+    title: 'Risk:Reward Checked',
+    sub: 'Minimum 1:2 R:R confirmed before entry',
+    tag: 'R:R'
+  },
+  {
+    id: 'sl',
+    title: 'Stop Loss Placed',
+    sub: 'SL set beyond invalidation level',
+    tag: 'RISK'
+  },
+  {
+    id: 'news',
+    title: 'No Major News Pending',
+    sub: 'NFP, CPI, FOMC, Fed speakers checked',
+    tag: 'NEWS'
+  },
+  {
+    id: 'session',
+    title: 'Session Timing OK',
+    sub: 'London or New York session active',
+    tag: 'TIME'
+  }
+];
+
+let state = JSON.parse(localStorage.getItem('xau_state') || '{}');
+let history = JSON.parse(localStorage.getItem('xau_history') || '[]');
+
+function saveState() {
+  localStorage.setItem('xau_state', JSON.stringify(state));
+}
+
+function saveHistory() {
+  localStorage.setItem('xau_history', JSON.stringify(history));
+}
+
+function renderChecklist() {
+  const container = document.getElementById('checklist');
+  container.innerHTML = '';
+  CHECKS.forEach(check => {
+    const checked = !!state[check.id];
+    const div = document.createElement('div');
+    div.className = 'check-item' + (checked ? ' checked' : '');
+    div.onclick = () => toggleCheck(check.id);
+    div.innerHTML = `
+      <div class="checkbox">
+        <span class="check-icon">✓</span>
+      </div>
+      <div class="check-text">
+        <div class="check-title">${check.title}</div>
+        <div class="check-sub">${check.sub}</div>
+      </div>
+      <div class="check-tag">${check.tag}</div>
+    `;
+    container.appendChild(div);
+  });
+  updateProgress();
+}
+
+function toggleCheck(id) {
+  state[id] = !state[id];
+  saveState();
+  renderChecklist();
+  // haptic-like visual flash
+  navigator.vibrate && navigator.vibrate(10);
+}
+
+function updateProgress() {
+  const total = CHECKS.length;
+  const done = CHECKS.filter(c => state[c.id]).length;
+  const pct = done / total;
+
+  // Ring
+  const circumference = 188;
+  document.getElementById('ringFg').style.strokeDashoffset = circumference * (1 - pct);
+  document.getElementById('ringNumber').textContent = done;
+  document.getElementById('ringTotal').textContent = `/ ${total}`;
+
+  // Status
+  const status = document.getElementById('progressStatus');
+  const sub = document.getElementById('progressSub');
+  const btn = document.getElementById('tradeBtn');
+
+  if (done === 0) {
+    status.textContent = 'NOT READY';
+    status.style.color = 'var(--text-muted)';
+    sub.textContent = 'Complete all checks before entering a gold trade.';
+    btn.style.display = 'none';
+  } else if (done < total) {
+    status.textContent = `${total - done} REMAINING`;
+    status.style.color = 'var(--text)';
+    sub.textContent = 'Keep going — discipline protects capital.';
+    btn.style.display = 'none';
+  } else {
+    status.textContent = 'CLEAR TO TRADE';
+    status.style.color = 'var(--gold-light)';
+    sub.textContent = 'All rules satisfied. Execute with conviction.';
+    btn.style.display = 'block';
+  }
+}
+
+function resetChecklist() {
+  state = {};
+  saveState();
+  renderChecklist();
+  showToast('RESET — NEW TRADE SETUP');
+}
+
+function logTrade() {
+  const total = CHECKS.length;
+  const done = CHECKS.filter(c => state[c.id]).length;
+  const entry = {
+    time: new Date().toISOString(),
+    score: done,
+    total: total,
+    checks: { ...state }
+  };
+  history.unshift(entry);
+  if (history.length > 20) history = history.slice(0, 20);
+  saveHistory();
+  resetChecklist();
+  renderHistory();
+  showToast('TRADE ENTRY LOGGED ✓');
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (history.length === 0) {
+    container.innerHTML = '<div class="empty-history">NO TRADES LOGGED YET</div>';
+    return;
+  }
+  container.innerHTML = '';
+  history.forEach(entry => {
+    const d = new Date(entry.time);
+    const dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    const timeStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const isFull = entry.score === entry.total;
+
+    const div = document.createElement('div');
+    div.className = 'history-item';
+
+    // dots
+    const dots = CHECKS.map(c => `<div class="bar-dot ${entry.checks[c.id] ? 'on' : ''}"></div>`).join('');
+
+    div.innerHTML = `
+      <div>
+        <div class="history-time">${dateStr} · ${timeStr}</div>
+        <div class="history-bar" style="margin-top:6px">${dots}</div>
+      </div>
+      <div class="history-score ${isFull ? 'full' : 'partial'}">${entry.score}/${entry.total}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function clearHistory() {
+  if (history.length === 0) return;
+  history = [];
+  saveHistory();
+  renderHistory();
+  showToast('HISTORY CLEARED');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Date & sessions
+function updateHeaderInfo() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  document.getElementById('datePill').textContent = dateStr;
+
+  const utcH = now.getUTCHours();
+  const utcM = now.getUTCMinutes();
+  const utcMins = utcH * 60 + utcM;
+
+  // London: 08:00–17:00 UTC (approx)
+  const london = utcMins >= 480 && utcMins < 1020;
+  // New York: 13:00–22:00 UTC (approx)
+  const ny = utcMins >= 780 && utcMins < 1320;
+  // Asian: 23:00–08:00 UTC
+  const asian = utcMins >= 1380 || utcMins < 480;
+
+  const lb = document.getElementById('londonBadge');
+  const nb = document.getElementById('nyBadge');
+  const ab = document.getElementById('asianBadge');
+
+  lb.className = 'session-badge ' + (london ? 'active' : 'inactive');
+  nb.className = 'session-badge ' + (ny ? 'active' : 'inactive');
+  ab.className = 'session-badge ' + (asian ? 'active' : 'inactive');
+}
+
+// Init
+renderChecklist();
+renderHistory();
+updateHeaderInfo();
+setInterval(updateHeaderInfo, 60000);
+</script>
+
+</body>
+</html>
